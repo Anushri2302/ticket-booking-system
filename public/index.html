@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>BookMyTicket</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+header {
+    background: #111827;
+    color: white;
+    padding: 18px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    margin: 0;
+}
+
+header button {
+    background: transparent;
+    color: white;
+    border: 1px solid white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.search {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #ccc;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+.events-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.event-card {
+    background: white;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.event-type {
+    color: #6366f1;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.event-card h3 {
+    margin-bottom: 8px;
+}
+
+.event-card p {
+    color: #666;
+    margin: 6px 0;
+}
+
+button {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary {
+    background: #4f46e5;
+    color: white;
+}
+
+.primary:hover {
+    background: #4338ca;
+}
+
+.back {
+    background: #ddd;
+    margin-bottom: 20px;
+}
+
+#bookingPage {
+    display: none;
+}
+
+.event-info {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.screen {
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 10px;
+    width: 65%;
+    margin: 35px auto;
+    border-radius: 5px;
+}
+
+.seat-area {
+    text-align: center;
+}
+
+.seat-row {
+    margin: 8px;
+}
+
+.seat {
+    width: 48px;
+    height: 42px;
+    margin: 4px;
+    padding: 0;
+}
+
+.available {
+    background: #86efac;
+}
+
+.available:hover {
+    background: #4ade80;
+}
+
+.booked {
+    background: #d1d5db;
+    cursor: not-allowed;
+}
+
+.selected {
+    background: #f59e0b;
+    color: white;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 25px;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.box {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+}
+
+.checkout {
+    background: white;
+    margin-top: 30px;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.checkout input {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.total {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.message {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.success {
+    color: green;
+}
+
+.error {
+    color: red;
+}
+
+.booking-success {
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.history-card {
+    background: white;
+    padding: 18px;
+    border-radius: 9px;
+    margin: 12px 0;
+}
+
+.cancelled {
+    opacity: 0.6;
+}
+
+.cancel-button {
+    background: #ef4444;
+    color: white;
+}
+
+.price-label {
+    margin: 15px;
+    font-size: 14px;
+    color: #555;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h2>🎟 BookMyTicket</h2>
+
+<button onclick="showHistory()">
+    My Bookings
+</button>
+
+</header>
+
+<div class="container">
+
+<!-- EVENTS PAGE -->
+
+<div id="eventsPage">
+
+<h1>Events</h1>
+
+<p>
+Choose a movie or concert and book your seats.
+</p>
+
+<input
+    class="search"
+    id="search"
+    placeholder="Search movies or concerts..."
+    oninput="filterEvents()"
+>
+
+<div
+    id="events"
+    class="events-grid">
+</div>
+
+</div>
+
+<!-- BOOKING PAGE -->
+
+<div id="bookingPage">
+
+<button
+    class="back"
+    onclick="showEvents()">
+    ← Back
+</button>
+
+<div class="event-info">
+
+<h2 id="selectedEventName"></h2>
+
+<p id="selectedEventDetails"></p>
+
+</div>
+
+<div class="screen">
+    SCREEN / STAGE
+</div>
+
+<div class="price-label">
+    Premium ₹500 &nbsp;&nbsp; | &nbsp;&nbsp;
+    Standard ₹300
+</div>
+
+<div
+    id="seats"
+    class="seat-area">
+</div>
+
+<div class="legend">
+
+<span>
+<div
+    class="box"
+    style="background:#86efac">
+</div>
+Available
+</span>
+
+<span>
+<div
+    class="box"
+    style="background:#f59e0b">
+</div>
+Selected
+</span>
+
+<span>
+<div
+    class="box"
+    style="background:#d1d5db">
+</div>
+Booked
+</span>
+
+</div>
+
+<div class="checkout">
+
+<h2>Complete Booking</h2>
+
+<p id="selectedSeatsText">
+No seats selected
+</p>
+
+<div
+    class="total"
+    id="total">
+    Total: ₹0
+</div>
+
+<input
+    id="customerName"
+    placeholder="Your name"
+>
+
+<input
+    id="customerEmail"
+    type="email"
+    placeholder="Your email"
+>
+
+<button
+    class="primary"
+    onclick="bookTickets()">
+    Confirm Booking
+</button>
+
+<div
+    id="message"
+    class="message">
+</div>
+
+<div id="bookingSuccess"></div>
+
+</div>
+
+</div>
+
+<!-- BOOKING HISTORY -->
+
+<div
+    id="historyPage"
+    style="display:none">
+
+<button
+    class="back"
+    onclick="showEvents()">
+    ← Back
+</button>
+
+<h1>My Bookings</h1>
+
+<input
+    id="historyEmail"
+    class="search"
+    type="email"
+    placeholder="Enter your booking email"
+>
+
+<button
+    class="primary"
+    onclick="loadHistory()">
+    View Bookings
+</button>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let events = [];
+
+let currentEvent = null;
+
+let currentSeats = [];
+
+let selectedSeats = [];
+
+/* ---------------- EVENTS ---------------- */
+
+async function loadEvents() {
+
+    const response =
+        await fetch("/api/events");
+
+    events = await response.json();
+
+    renderEvents(events);
+}
+
+function renderEvents(list) {
+
+    const container =
+        document.getElementById("events");
+
+    container.innerHTML = "";
+
+    list.forEach(event => {
+
+        const card =
+            document.createElement("div");
+
+        card.className = "event-card";
+
+        card.innerHTML = `
+
+            <div class="event-type">
+                ${event.type.toUpperCase()}
+            </div>
+
+            <h3>${event.name}</h3>
+
+            <p>
+                📍 ${event.venue}
+            </p>
+
+            <p>
+                📅 ${event.date}
+            </p>
+
+            <p>
+                🕐 ${event.time}
+            </p>
+
+            <br>
+
+            <button
+                class="primary"
+                onclick="openEvent(${event.id})">
+                Book Tickets
+            </button>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function filterEvents() {
+
+    const search =
+        document
+        .getElementById("search")
+        .value
+        .toLowerCase();
+
+    const filtered =
+        events.filter(event =>
+            event.name
+                .toLowerCase()
+                .includes(search) ||
+
+            event.type
+                .toLowerCase()
+                .includes(search) ||
+
+            event.venue
+                .toLowerCase()
+                .includes(search)
+        );
+
+    renderEvents(filtered);
+}
+
+/* ---------------- OPEN EVENT ---------------- */
+
+async function openEvent(eventId) {
+
+    currentEvent =
+        events.find(
+            event => event.id === eventId
+        );
+
+    selectedSeats = [];
+
+    document
+        .getElementById("eventsPage")
+        .style.display = "none";
+
+    document
+        .getElementById("historyPage")
+        .style.display = "none";
+
+    document
+        .getElementById("bookingPage")
+        .style.display = "block";
+
+    document
+        .getElementById("selectedEventName")
+        .innerText =
+        currentEvent.name;
+
+    document
+        .getElementById("selectedEventDetails")
+        .innerText =
+        `${currentEvent.venue} • ${currentEvent.date} • ${currentEvent.time}`;
+
+    document
+        .getElementById("message")
+        .innerText = "";
+
+    document
+        .getElementById("bookingSuccess")
+        .innerHTML = "";
+
+    await loadSeats();
+}
+
+/* ---------------- SEATS ---------------- */
+
+async function loadSeats() {
+
+    const response =
+        await fetch(
+            `/api/events/${currentEvent.id}/seats`
+        );
+
+    currentSeats =
+        await response.json();
+
+    renderSeats();
+}
+
+function renderSeats() {
+
+    const container =
+        document.getElementById("seats");
+
+    container.innerHTML = "";
+
+    const rows = {};
+
+    currentSeats.forEach(seat => {
+
+        const row =
+            seat.seat_number.charAt(0);
+
+        if (!rows[row]) {
+            rows[row] = [];
+        }
+
+        rows[row].push(seat);
+    });
+
+    Object.keys(rows).forEach(row => {
+
+        const rowDiv =
+            document.createElement("div");
+
+        rowDiv.className = "seat-row";
+
+        rows[row].forEach(seat => {
+
+            const button =
+                document.createElement("button");
+
+            button.innerText =
+                seat.seat_number;
+
+            button.className = "seat";
+
+            if (seat.booked) {
+
+                button.classList.add(
+                    "booked"
+                );
+
+                button.disabled = true;
+
+            } else if (
+                selectedSeats.includes(seat.id)
+            ) {
+
+                button.classList.add(
+                    "selected"
+                );
+
+            } else {
+
+                button.classList.add(
+                    "available"
+                );
+            }
+
+            button.onclick =
+                () => selectSeat(seat.id);
+
+            rowDiv.appendChild(button);
+        });
+
+        container.appendChild(rowDiv);
+    });
+
+    updateTotal();
+}
+
+/* ---------------- SELECT ---------------- */
+
+function selectSeat(seatId) {
+
+    if (selectedSeats.includes(seatId)) {
+
+        selectedSeats =
+            selectedSeats.filter(
+                id => id !== seatId
+            );
+
+    } else {
+
+        selectedSeats.push(seatId);
+    }
+
+    renderSeats();
+}
+
+function updateTotal() {
+
+    let total = 0;
+
+    const names = [];
+
+    selectedSeats.forEach(id => {
+
+        const seat =
+            currentSeats.find(
+                seat => seat.id === id
+            );
+
+        if (seat) {
+            total += seat.price;
+            names.push(seat.seat_number);
+        }
+    });
+
+    document
+        .getElementById("total")
+        .innerText =
+        "Total: ₹" + total;
+
+    document
+        .getElementById("selectedSeatsText")
+        .innerText =
+        names.length
+            ? "Selected Seats: " +
+              names.join(", ")
+            : "No seats selected";
+}
+
+/* ---------------- BOOK ---------------- */
+
+async function bookTickets() {
+
+    const customerName =
+        document
+        .getElementById("customerName")
+        .value
+        .trim();
+
+    const customerEmail =
+        document
+        .getElementById("customerEmail")
+        .value
+        .trim();
+
+    const message =
+        document.getElementById("message");
+
+    if (!customerName ||
+        !customerEmail ||
+        selectedSeats.length === 0) {
+
+        message.className =
+            "message error";
+
+        message.innerText =
+            "Enter your name, email and select at least one seat.";
+
+        return;
+    }
+
+    const response =
+        await fetch("/api/book", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                    "application/json"
+            },
+
+            body: JSON.stringify({
+                eventId:
+                    currentEvent.id,
+
+                seatIds:
+                    selectedSeats,
+
+                customerName,
+                customerEmail
+            })
+        });
+
+    const data =
+        await response.json();
+
+    if (!response.ok) {
+
+        message.className =
+            "message error";
+
+        message.innerText =
+            data.message;
+
+        await loadSeats();
+
+        return;
+    }
+
+    message.innerText = "";
+
+    document
+        .getElementById("bookingSuccess")
+        .innerHTML = `
+
+        <div class="booking-success">
+
+            <h2>
+                ✅ Booking Confirmed
+            </h2>
+
+            <p>
+                Booking Reference:
+                <strong>
+                    ${data.bookingRef}
+                </strong>
+            </p>
+
+            <p>
+                Total Paid:
+                <strong>
+                    ₹${data.total}
+                </strong>
+            </p>
+
+            <p>
+                Save your booking reference.
+            </p>
+
+        </div>
+    `;
+
+    localStorage.setItem(
+        "bookingEmail",
+        customerEmail
+    );
+
+    selectedSeats = [];
+
+    await loadSeats();
+}
+
+/* ---------------- HISTORY ---------------- */
+
+function showHistory() {
+
+    document
+        .getElementById("eventsPage")
+        .style.display = "none";
+
+    document
+        .getElementById("bookingPage")
+        .style.display = "none";
+
+    document
+        .getElementById("historyPage")
+        .style.display = "block";
+
+    const savedEmail =
+        localStorage.getItem(
+            "bookingEmail"
+        );
+
+    if (savedEmail) {
+
+        document
+            .getElementById("historyEmail")
+            .value =
+            savedEmail;
+
+        loadHistory();
+    }
+}
+
+async function loadHistory() {
+
+    const email =
+        document
+        .getElementById("historyEmail")
+        .value
+        .trim();
+
+    if (!email) {
+        alert("Enter your email");
+        return;
+    }
+
+    const response =
+        await fetch(
+            "/api/bookings/" +
+            encodeURIComponent(email)
+        );
+
+    const bookings =
+        await response.json();
+
+    const container =
+        document.getElementById("history");
+
+    container.innerHTML = "";
+
+    if (bookings.length === 0) {
+
+        container.innerHTML =
+            "<p>No bookings found.</p>";
+
+        return;
+    }
+
+    bookings.forEach(booking => {
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "history-card";
+
+        if (booking.status === "cancelled") {
+            card.classList.add(
+                "cancelled"
+            );
+        }
+
+        const seats =
+            booking.seats
+                .map(
+                    seat =>
+                        seat.seat_number
+                )
+                .join(", ");
+
+        card.innerHTML = `
+
+            <h3>
+                ${booking.event_name}
+            </h3>
+
+            <p>
+                Booking Ref:
+                <strong>
+                    ${booking.booking_ref}
+                </strong>
+            </p>
+
+            <p>
+                📍 ${booking.venue}
+            </p>
+
+            <p>
+                📅 ${booking.date}
+                • ${booking.time}
+            </p>
+
+            <p>
+                Seats:
+                ${seats}
+            </p>
+
+            <p>
+                Total:
+                ₹${booking.total}
+            </p>
+
+            <p>
+                Status:
+                <strong>
+                    ${booking.status}
+                </strong>
+            </p>
+
+            ${
+                booking.status ===
+                "confirmed"
+
+                ? `
+                <button
+                    class="cancel-button"
+                    onclick="cancelBooking(
+                        '${booking.booking_ref}'
+                    )">
+                    Cancel Booking
+                </button>
+                `
+
+                : ""
+            }
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+/* ---------------- CANCEL ---------------- */
+
+async function cancelBooking(
+    bookingRef
+) {
+
+    const confirmed =
+        confirm(
+            "Are you sure you want to cancel this booking?"
+        );
+
+    if (!confirmed) return;
+
+    const response =
+        await fetch(
+            `/api/bookings/${bookingRef}/cancel`,
+            {
+                method: "POST"
+            }
+        );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    loadHistory();
+}
+
+/* ---------------- NAVIGATION ---------------- */
+
+function showEvents() {
+
+    document
+        .getElementById("eventsPage")
+        .style.display = "block";
+
+    document
+        .getElementById("bookingPage")
+        .style.display = "none";
+
+    document
+        .getElementById("historyPage")
+        .style.display = "none";
+
+    loadEvents();
+}
+
+/* ---------------- START ---------------- */
+
+loadEvents();
+
+</script>
+
+</body>
+
+</html>
