@@ -2,7 +2,11 @@ const express = require("express");
 const Database = require("better-sqlite3");
 
 const app = express();
-const db = new Database("tickets.db");
+const dbPath = process.env.VERCEL
+    ? "/tmp/tickets.db"
+    : "tickets.db";
+
+const db = new Database(dbPath);
 
 app.use(express.json());
 app.use(express.static("public"));
@@ -369,6 +373,10 @@ app.post("/api/bookings/:bookingRef/cancel", (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;
