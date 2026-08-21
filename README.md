@@ -314,4 +314,7 @@ npm start
 Then visit:
 http://localhost:3000
 
+<img width="1918" height="710" alt="image" src="https://github.com/user-attachments/assets/bc9611e4-027a-4f6d-b813-8a2c31dccb4f" />
+
+
 
